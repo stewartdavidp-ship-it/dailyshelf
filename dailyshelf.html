@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Shelf - Your Day, Organized</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-section: #f1f3f5;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --accent: #4263eb;
+            --accent-light: #edf2ff;
+            --success: #40c057;
+            --success-light: #d3f9d8;
+            --warning: #fab005;
+            --warning-light: #fff3bf;
+            --border: #dee2e6;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        body.dark-mode {
+            --bg-primary: #1a1b1e;
+            --bg-card: #25262b;
+            --bg-section: #2c2e33;
+            --text-primary: #f1f3f5;
+            --text-secondary: #adb5bd;
+            --text-muted: #6c757d;
+            --accent: #5c7cfa;
+            --accent-light: #2b3a67;
+            --success: #51cf66;
+            --success-light: #1e3a1e;
+            --warning: #fcc419;
+            --warning-light: #3d3520;
+            --border: #373a40;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-section);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Daily Summary Card */
+        .summary-card {
+            background: linear-gradient(135deg, var(--accent) 0%, #7c3aed 100%);
+            border-radius: var(--radius);
+            padding: 24px;
+            color: white;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .summary-date {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .summary-greeting {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .summary-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .summary-stat {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+
+        .progress-ring {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 8;
+        }
+
+        .progress-ring .bg {
+            stroke: rgba(255,255,255,0.2);
+        }
+
+        .progress-ring .progress {
+            stroke: white;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-ring .percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* Time Blocks */
+        .time-block {
+            margin-bottom: 24px;
+        }
+
+        .time-block-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        .time-block-icon {
+            font-size: 20px;
+        }
+
+        .time-block-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .time-block-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        /* Activity Cards */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .activity-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .activity-card.completed {
+            background: var(--success-light);
+            border-color: var(--success);
+        }
+
+        .activity-card.completed .activity-icon {
+            background: var(--success);
+        }
+
+        .activity-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--bg-section);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .activity-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .activity-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .activity-category {
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .activity-streak {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .activity-status {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .activity-card.completed .activity-status {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .checkmark {
+            display: none;
+        }
+
+        .activity-card.completed .checkmark {
+            display: block;
+        }
+
+        /* Empty State */
+        .empty-block {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .empty-block-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        /* Add Activity Button */
+        .add-activity-btn {
+            width: 100%;
+            padding: 14px;
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-activity-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 8px 0;
+            padding-bottom: max(8px, env(safe-area-inset-bottom));
+        }
+
+        .nav-items {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-item:hover {
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 22px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 420px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-section);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background: var(--bg-section);
+            color: var(--text-primary);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Category Pills */
+        .category-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .category-pill {
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-pill:hover, .category-pill.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Insights Tab */
+        .insight-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .insight-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .insight-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .insight-change {
+            font-size: 13px;
+            color: var(--success);
+            margin-top: 4px;
+        }
+
+        .streak-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-top: 12px;
+        }
+
+        .streak-day {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            background: var(--bg-section);
+        }
+
+        .streak-day.active {
+            background: var(--success);
+        }
+
+        .streak-day.partial {
+            background: var(--warning);
+        }
+
+        /* Settings */
+        .settings-section {
+            margin-bottom: 24px;
+        }
+
+        .settings-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-item-label {
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .toggle {
+            width: 48px;
+            height: 28px;
+            border-radius: 14px;
+            background: var(--bg-section);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        .toggle.active {
+            background: var(--accent);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .toggle.active::after {
+            transform: translateX(20px);
+        }
+
+        /* Tabs Content */
+        .tab-content {
+            display: none;
+            padding-bottom: 80px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Version */
+        .version {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        /* Featured badge */
+        .featured-badge {
+            background: linear-gradient(135deg, #7c3aed 0%, #4263eb 100%);
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+
+        /* Quick actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .quick-action {
+            flex: 1;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .quick-action-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .quick-action-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">☀️</span>
+                <span class="logo-text">Daily Shelf</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="showAddModal()" title="Add Activity">➕</button>
+                <button class="icon-btn" onclick="switchTab('settings')" title="Settings">⚙️</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Today Tab -->
+        <div id="tab-today" class="tab-content active">
+            <!-- Summary Card -->
+            <div class="summary-card">
+                <div class="summary-date" id="current-date">Loading...</div>
+                <div class="summary-greeting" id="greeting">Good morning!</div>
+                <div class="summary-stats">
+                    <div class="summary-stat">
+                        <div class="stat-value" id="completed-count">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="stat-value" id="remaining-count">0</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="stat-value" id="streak-count">0🔥</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                    <div class="progress-ring">
+                        <svg width="80" height="80">
+                            <circle class="bg" cx="40" cy="40" r="34"></circle>
+                            <circle class="progress" cx="40" cy="40" r="34" 
+                                stroke-dasharray="213.6" 
+                                stroke-dashoffset="213.6"
+                                id="progress-circle"></circle>
+                        </svg>
+                        <div class="percentage" id="progress-percent">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action" onclick="startNextActivity()">
+                    <div class="quick-action-icon">▶️</div>
+                    <div class="quick-action-label">Start Next</div>
+                </div>
+                <div class="quick-action" onclick="showAddModal()">
+                    <div class="quick-action-icon">➕</div>
+                    <div class="quick-action-label">Add Activity</div>
+                </div>
+                <div class="quick-action" onclick="shareDay()">
+                    <div class="quick-action-icon">📤</div>
+                    <div class="quick-action-label">Share Day</div>
+                </div>
+            </div>
+
+            <!-- Morning Block -->
+            <div class="time-block" id="morning-block">
+                <div class="time-block-header">
+                    <span class="time-block-icon">🌅</span>
+                    <span class="time-block-title">Morning</span>
+                    <span class="time-block-meta" id="morning-meta">0/0</span>
+                </div>
+                <div class="activity-list" id="morning-activities"></div>
+            </div>
+
+            <!-- Midday Block -->
+            <div class="time-block" id="midday-block">
+                <div class="time-block-header">
+                    <span class="time-block-icon">☀️</span>
+                    <span class="time-block-title">Midday</span>
+                    <span class="time-block-meta" id="midday-meta">0/0</span>
+                </div>
+                <div class="activity-list" id="midday-activities"></div>
+            </div>
+
+            <!-- Evening Block -->
+            <div class="time-block" id="evening-block">
+                <div class="time-block-header">
+                    <span class="time-block-icon">🌙</span>
+                    <span class="time-block-title">Evening</span>
+                    <span class="time-block-meta" id="evening-meta">0/0</span>
+                </div>
+                <div class="activity-list" id="evening-activities"></div>
+            </div>
+
+            <!-- Anytime Block -->
+            <div class="time-block" id="anytime-block">
+                <div class="time-block-header">
+                    <span class="time-block-icon">⭐</span>
+                    <span class="time-block-title">Anytime</span>
+                    <span class="time-block-meta" id="anytime-meta">0/0</span>
+                </div>
+                <div class="activity-list" id="anytime-activities"></div>
+            </div>
+
+            <button class="add-activity-btn" onclick="showAddModal()">
+                <span>➕</span> Add Activity
+            </button>
+        </div>
+
+        <!-- Insights Tab -->
+        <div id="tab-insights" class="tab-content">
+            <h2 style="margin-bottom: 20px;">📊 Your Progress</h2>
+            
+            <div class="insight-card">
+                <div class="insight-title">This Week's Completion</div>
+                <div class="insight-value" id="week-completion">0%</div>
+                <div class="insight-change" id="week-change">↑ vs last week</div>
+                <div class="streak-calendar" id="week-calendar"></div>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-title">Current Streak</div>
+                <div class="insight-value" id="insight-streak">0 days</div>
+                <div class="insight-change">Best: <span id="best-streak">0</span> days</div>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-title">Total Activities Completed</div>
+                <div class="insight-value" id="total-completed">0</div>
+                <div class="insight-change">Since you started</div>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-title">Most Consistent Category</div>
+                <div class="insight-value" id="best-category">—</div>
+                <div class="insight-change" id="best-category-rate">—</div>
+            </div>
+        </div>
+
+        <!-- Discover Tab -->
+        <div id="tab-discover" class="tab-content">
+            <h2 style="margin-bottom: 20px;">🔍 Discover Activities</h2>
+            
+            <div class="category-pills">
+                <button class="category-pill active" onclick="filterDiscover('all')">All</button>
+                <button class="category-pill" onclick="filterDiscover('games')">🧩 Games</button>
+                <button class="category-pill" onclick="filterDiscover('exercise')">💪 Exercise</button>
+                <button class="category-pill" onclick="filterDiscover('mindfulness')">🧘 Mindfulness</button>
+                <button class="category-pill" onclick="filterDiscover('learning')">📚 Learning</button>
+                <button class="category-pill" onclick="filterDiscover('reading')">📰 Reading</button>
+            </div>
+
+            <div id="discover-list" class="activity-list"></div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="tab-content">
+            <h2 style="margin-bottom: 20px;">⚙️ Settings</h2>
+
+            <div class="settings-section">
+                <div class="settings-title">Appearance</div>
+                <div class="settings-item">
+                    <span class="settings-item-label">Dark Mode</span>
+                    <button class="toggle" id="dark-mode-toggle" onclick="toggleDarkMode()"></button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-title">Notifications</div>
+                <div class="settings-item">
+                    <span class="settings-item-label">Morning Reminder</span>
+                    <button class="toggle active" id="morning-reminder-toggle"></button>
+                </div>
+                <div class="settings-item">
+                    <span class="settings-item-label">Evening Summary</span>
+                    <button class="toggle active" id="evening-summary-toggle"></button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-title">Data</div>
+                <div class="settings-item">
+                    <span class="settings-item-label">Export Data</span>
+                    <button class="btn btn-secondary" onclick="exportData()">Export</button>
+                </div>
+                <div class="settings-item">
+                    <span class="settings-item-label">Reset All Data</span>
+                    <button class="btn btn-secondary" style="color: #e03131;" onclick="confirmReset()">Reset</button>
+                </div>
+            </div>
+
+            <div class="version">Daily Shelf v0.1.0 (Prototype)</div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-items">
+            <button class="nav-item active" onclick="switchTab('today')">
+                <span class="nav-icon">📋</span>
+                <span class="nav-label">Today</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('insights')">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Insights</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('discover')">
+                <span class="nav-icon">🔍</span>
+                <span class="nav-label">Discover</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('settings')">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Add Activity Modal -->
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Add Activity</span>
+                <button class="modal-close" onclick="closeModal('add-modal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Activity Name</label>
+                    <input type="text" class="form-input" id="activity-name" placeholder="e.g., Morning Meditation">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">URL (optional)</label>
+                    <input type="url" class="form-input" id="activity-url" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-select" id="activity-category">
+                        <option value="games">🧩 Brain Games</option>
+                        <option value="exercise">💪 Exercise</option>
+                        <option value="mindfulness">🧘 Mindfulness</option>
+                        <option value="learning">📚 Learning</option>
+                        <option value="reading">📰 Reading</option>
+                        <option value="finance">💰 Finance</option>
+                        <option value="creative">🎨 Creative</option>
+                        <option value="journaling">✍️ Journaling</option>
+                        <option value="custom">⭐ Custom</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Time of Day</label>
+                    <select class="form-select" id="activity-time">
+                        <option value="morning">🌅 Morning</option>
+                        <option value="midday">☀️ Midday</option>
+                        <option value="evening">🌙 Evening</option>
+                        <option value="anytime">⭐ Anytime</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Icon (emoji)</label>
+                    <input type="text" class="form-input" id="activity-icon" placeholder="🎯" maxlength="2">
+                </div>
+                <button class="btn btn-primary btn-block" onclick="addActivity()">Add to Shelf</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Detail Modal -->
+    <div class="modal-overlay" id="activity-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" id="detail-title">Activity</span>
+                <button class="modal-close" onclick="closeModal('activity-modal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 48px; margin-bottom: 10px;" id="detail-icon">🎯</div>
+                    <div style="color: var(--text-secondary);" id="detail-category">Category</div>
+                </div>
+                <div style="display: flex; justify-content: space-around; margin-bottom: 20px; text-align: center;">
+                    <div>
+                        <div style="font-size: 24px; font-weight: 700;" id="detail-streak">0</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Streak</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 24px; font-weight: 700;" id="detail-total">0</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Total</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 24px; font-weight: 700;" id="detail-rate">0%</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">This Week</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" id="detail-launch" style="margin-bottom: 10px;">
+                    ▶️ Launch Activity
+                </button>
+                <button class="btn btn-secondary btn-block" id="detail-complete" style="margin-bottom: 10px;">
+                    ✓ Mark Complete
+                </button>
+                <button class="btn btn-secondary btn-block" style="color: #e03131;" id="detail-remove">
+                    🗑️ Remove from Shelf
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">Activity completed!</div>
+
+    <script>
+        // ===== DATA =====
+        const CATEGORIES = {
+            games: { icon: '🧩', name: 'Brain Games', color: '#4263eb' },
+            exercise: { icon: '💪', name: 'Exercise', color: '#f06595' },
+            mindfulness: { icon: '🧘', name: 'Mindfulness', color: '#20c997' },
+            learning: { icon: '📚', name: 'Learning', color: '#fab005' },
+            reading: { icon: '📰', name: 'Reading', color: '#868e96' },
+            finance: { icon: '💰', name: 'Finance', color: '#40c057' },
+            creative: { icon: '🎨', name: 'Creative', color: '#be4bdb' },
+            journaling: { icon: '✍️', name: 'Journaling', color: '#fd7e14' },
+            custom: { icon: '⭐', name: 'Custom', color: '#495057' }
+        };
+
+        const DEFAULT_ACTIVITIES = [
+            // Morning - Exercise & Mindfulness
+            { id: 'hinge-health', name: 'Hinge Health', icon: '🏥', url: 'https://www.hingehealth.com/', category: 'exercise', timeBlock: 'morning', featured: false },
+            { id: 'headspace', name: 'Headspace', icon: '🧡', url: 'https://www.headspace.com/', category: 'mindfulness', timeBlock: 'morning', featured: false },
+            
+            // Morning - Games (Your games!)
+            { id: 'rungs', name: 'Rungs', icon: '🪜', url: 'https://stewartdavidp-ship-it.github.io/Rungstest/', category: 'games', timeBlock: 'morning', featured: true },
+            { id: 'slate', name: 'Slate', icon: '🪨', url: 'https://stewartdavidp-ship-it.github.io/Slate/', category: 'games', timeBlock: 'morning', featured: true },
+            { id: 'wordle', name: 'Wordle', icon: '🟩', url: 'https://www.nytimes.com/games/wordle', category: 'games', timeBlock: 'morning', featured: false },
+            { id: 'connections', name: 'Connections', icon: '🔗', url: 'https://www.nytimes.com/games/connections', category: 'games', timeBlock: 'morning', featured: false },
+            
+            // Morning - Learning
+            { id: 'duolingo', name: 'Duolingo', icon: '🦉', url: 'https://www.duolingo.com/', category: 'learning', timeBlock: 'morning', featured: false },
+            
+            // Morning - Reading
+            { id: 'morning-brew', name: 'Morning Brew', icon: '☕', url: 'https://www.morningbrew.com/', category: 'reading', timeBlock: 'morning', featured: false },
+            
+            // Midday
+            { id: 'quotle', name: 'Quotle', icon: '💬', url: 'https://stewartdavidp-ship-it.github.io/Quotle/', category: 'games', timeBlock: 'midday', featured: true },
+            { id: 'strands', name: 'Strands', icon: '🧵', url: 'https://www.nytimes.com/games/strands', category: 'games', timeBlock: 'midday', featured: false },
+            
+            // Evening
+            { id: 'word-boxing', name: 'Word Boxing', icon: '🥊', url: 'https://stewartdavidp-ship-it.github.io/WordBoxing/', category: 'games', timeBlock: 'evening', featured: true },
+            { id: 'journal', name: 'Daily Journal', icon: '📔', url: '', category: 'journaling', timeBlock: 'evening', featured: false },
+        ];
+
+        const DISCOVER_ACTIVITIES = [
+            { id: 'calm', name: 'Calm', icon: '😌', url: 'https://www.calm.com/', category: 'mindfulness', description: 'Sleep & meditation app' },
+            { id: 'brilliant', name: 'Brilliant', icon: '💡', url: 'https://brilliant.org/', category: 'learning', description: 'Math & science learning' },
+            { id: 'peloton', name: 'Peloton', icon: '🚴', url: 'https://www.onepeloton.com/', category: 'exercise', description: 'Connected fitness' },
+            { id: 'nyt-crossword', name: 'NYT Crossword', icon: '✏️', url: 'https://www.nytimes.com/crosswords', category: 'games', description: 'Daily crossword puzzle' },
+            { id: 'spelling-bee', name: 'Spelling Bee', icon: '🐝', url: 'https://www.nytimes.com/puzzles/spelling-bee', category: 'games', description: 'Word puzzle game' },
+            { id: 'pocket', name: 'Pocket', icon: '📥', url: 'https://getpocket.com/', category: 'reading', description: 'Save articles for later' },
+            { id: 'day-one', name: 'Day One', icon: '📘', url: 'https://dayoneapp.com/', category: 'journaling', description: 'Digital journaling' },
+            { id: 'mint', name: 'Mint Check', icon: '🏦', url: 'https://mint.intuit.com/', category: 'finance', description: 'Budget review' },
+            { id: 'codecademy', name: 'Codecademy', icon: '👨‍💻', url: 'https://www.codecademy.com/', category: 'learning', description: 'Learn to code' },
+            { id: 'apple-fitness', name: 'Apple Fitness+', icon: '⌚', url: 'https://fitness.apple.com/', category: 'exercise', description: 'Workout videos' },
+        ];
+
+        // ===== STATE =====
+        let userData = {
+            activities: [],
+            completions: {}, // { date: { activityId: true } }
+            stats: {
+                totalCompleted: 0,
+                currentStreak: 0,
+                bestStreak: 0,
+                weekData: [] // Last 7 days completion rates
+            },
+            settings: {
+                darkMode: false
+            }
+        };
+
+        // ===== INITIALIZATION =====
+        function init() {
+            loadData();
+            updateDateTime();
+            renderActivities();
+            updateSummary();
+            renderDiscover();
+            renderInsights();
+            applyDarkMode();
+            
+            // Update time every minute
+            setInterval(updateDateTime, 60000);
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('dailyShelfData');
+            if (saved) {
+                userData = JSON.parse(saved);
+            } else {
+                // First time - set up default activities
+                userData.activities = DEFAULT_ACTIVITIES.map(a => ({...a}));
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('dailyShelfData', JSON.stringify(userData));
+        }
+
+        // ===== DATE & TIME =====
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+            
+            const hour = now.getHours();
+            let greeting = 'Good morning!';
+            if (hour >= 12 && hour < 17) greeting = 'Good afternoon!';
+            else if (hour >= 17) greeting = 'Good evening!';
+            document.getElementById('greeting').textContent = greeting;
+        }
+
+        function getToday() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function isCompletedToday(activityId) {
+            const today = getToday();
+            return userData.completions[today]?.[activityId] === true;
+        }
+
+        // ===== RENDERING =====
+        function renderActivities() {
+            const blocks = {
+                morning: document.getElementById('morning-activities'),
+                midday: document.getElementById('midday-activities'),
+                evening: document.getElementById('evening-activities'),
+                anytime: document.getElementById('anytime-activities')
+            };
+
+            // Clear all blocks
+            Object.values(blocks).forEach(b => b.innerHTML = '');
+
+            // Group activities by time block
+            const grouped = { morning: [], midday: [], evening: [], anytime: [] };
+            userData.activities.forEach(activity => {
+                const block = activity.timeBlock || 'anytime';
+                if (grouped[block]) {
+                    grouped[block].push(activity);
+                }
+            });
+
+            // Render each block
+            Object.entries(grouped).forEach(([block, activities]) => {
+                const container = blocks[block];
+                const completed = activities.filter(a => isCompletedToday(a.id)).length;
+                document.getElementById(`${block}-meta`).textContent = `${completed}/${activities.length}`;
+
+                if (activities.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-block">
+                            <div class="empty-block-icon">📭</div>
+                            <div>No activities yet</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                activities.forEach(activity => {
+                    const isComplete = isCompletedToday(activity.id);
+                    const streak = calculateActivityStreak(activity.id);
+                    const category = CATEGORIES[activity.category] || CATEGORIES.custom;
+
+                    container.innerHTML += `
+                        <div class="activity-card ${isComplete ? 'completed' : ''}" 
+                             onclick="openActivityDetail('${activity.id}')">
+                            <div class="activity-icon">${activity.icon}</div>
+                            <div class="activity-info">
+                                <div class="activity-name">
+                                    ${activity.name}
+                                    ${activity.featured ? '<span class="featured-badge">MY GAME</span>' : ''}
+                                </div>
+                                <div class="activity-meta">
+                                    <span class="activity-category">${category.name}</span>
+                                    ${streak > 0 ? `<span class="activity-streak">🔥 ${streak}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="activity-status">
+                                <span class="checkmark">✓</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        function updateSummary() {
+            const today = getToday();
+            const totalActivities = userData.activities.length;
+            const completedToday = userData.activities.filter(a => isCompletedToday(a.id)).length;
+            const remaining = totalActivities - completedToday;
+            const percentage = totalActivities > 0 ? Math.round((completedToday / totalActivities) * 100) : 0;
+
+            document.getElementById('completed-count').textContent = completedToday;
+            document.getElementById('remaining-count').textContent = remaining;
+            document.getElementById('streak-count').textContent = userData.stats.currentStreak + '🔥';
+            document.getElementById('progress-percent').textContent = percentage + '%';
+
+            // Update progress ring
+            const circle = document.getElementById('progress-circle');
+            const circumference = 2 * Math.PI * 34; // r=34
+            const offset = circumference - (percentage / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function renderDiscover() {
+            const container = document.getElementById('discover-list');
+            const existingIds = userData.activities.map(a => a.id);
+            const available = DISCOVER_ACTIVITIES.filter(a => !existingIds.includes(a.id));
+
+            if (available.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-block">
+                        <div class="empty-block-icon">🎉</div>
+                        <div>You've added all suggested activities!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = available.map(activity => {
+                const category = CATEGORIES[activity.category] || CATEGORIES.custom;
+                return `
+                    <div class="activity-card" onclick="addFromDiscover('${activity.id}')">
+                        <div class="activity-icon">${activity.icon}</div>
+                        <div class="activity-info">
+                            <div class="activity-name">${activity.name}</div>
+                            <div class="activity-meta">
+                                <span class="activity-category">${category.name}</span>
+                                <span>${activity.description}</span>
+                            </div>
+                        </div>
+                        <div class="activity-status" style="background: var(--accent); border-color: var(--accent); color: white;">
+                            +
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterDiscover(category) {
+            // Update active pill
+            document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const container = document.getElementById('discover-list');
+            const existingIds = userData.activities.map(a => a.id);
+            let available = DISCOVER_ACTIVITIES.filter(a => !existingIds.includes(a.id));
+
+            if (category !== 'all') {
+                available = available.filter(a => a.category === category);
+            }
+
+            if (available.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-block">
+                        <div class="empty-block-icon">📭</div>
+                        <div>No activities in this category</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = available.map(activity => {
+                const cat = CATEGORIES[activity.category] || CATEGORIES.custom;
+                return `
+                    <div class="activity-card" onclick="addFromDiscover('${activity.id}')">
+                        <div class="activity-icon">${activity.icon}</div>
+                        <div class="activity-info">
+                            <div class="activity-name">${activity.name}</div>
+                            <div class="activity-meta">
+                                <span class="activity-category">${cat.name}</span>
+                                <span>${activity.description}</span>
+                            </div>
+                        </div>
+                        <div class="activity-status" style="background: var(--accent); border-color: var(--accent); color: white;">
+                            +
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderInsights() {
+            // Week completion
+            const weekCompletion = calculateWeekCompletion();
+            document.getElementById('week-completion').textContent = weekCompletion + '%';
+
+            // Streaks
+            document.getElementById('insight-streak').textContent = userData.stats.currentStreak + ' days';
+            document.getElementById('best-streak').textContent = userData.stats.bestStreak;
+
+            // Total completed
+            document.getElementById('total-completed').textContent = userData.stats.totalCompleted;
+
+            // Best category
+            const bestCat = findBestCategory();
+            if (bestCat) {
+                const cat = CATEGORIES[bestCat.category];
+                document.getElementById('best-category').textContent = cat.icon + ' ' + cat.name;
+                document.getElementById('best-category-rate').textContent = bestCat.rate + '% completion rate';
+            }
+
+            // Render week calendar
+            renderWeekCalendar();
+        }
+
+        function renderWeekCalendar() {
+            const container = document.getElementById('week-calendar');
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayCompletions = userData.completions[dateStr] || {};
+                const completed = Object.values(dayCompletions).filter(v => v).length;
+                const total = userData.activities.length;
+                const rate = total > 0 ? completed / total : 0;
+                
+                let className = 'streak-day';
+                if (rate >= 0.8) className += ' active';
+                else if (rate >= 0.4) className += ' partial';
+                
+                days.push(`<div class="${className}" title="${dateStr}: ${Math.round(rate * 100)}%"></div>`);
+            }
+            container.innerHTML = days.join('');
+        }
+
+        // ===== CALCULATIONS =====
+        function calculateActivityStreak(activityId) {
+            let streak = 0;
+            const today = new Date();
+            
+            for (let i = 0; i < 365; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                
+                if (userData.completions[dateStr]?.[activityId]) {
+                    streak++;
+                } else if (i > 0) { // Allow today to be incomplete
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function calculateWeekCompletion() {
+            let totalPossible = 0;
+            let totalCompleted = 0;
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                
+                totalPossible += userData.activities.length;
+                const dayCompletions = userData.completions[dateStr] || {};
+                totalCompleted += Object.values(dayCompletions).filter(v => v).length;
+            }
+            
+            return totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+        }
+
+        function findBestCategory() {
+            const categoryStats = {};
+            
+            userData.activities.forEach(activity => {
+                if (!categoryStats[activity.category]) {
+                    categoryStats[activity.category] = { completed: 0, total: 0 };
+                }
+                categoryStats[activity.category].total += 7; // Week
+                
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    if (userData.completions[dateStr]?.[activity.id]) {
+                        categoryStats[activity.category].completed++;
+                    }
+                }
+            });
+
+            let best = null;
+            let bestRate = 0;
+            
+            Object.entries(categoryStats).forEach(([category, stats]) => {
+                const rate = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+                if (rate > bestRate) {
+                    bestRate = rate;
+                    best = { category, rate };
+                }
+            });
+
+            return best;
+        }
+
+        function updateStreaks() {
+            const today = new Date();
+            let streak = 0;
+            
+            for (let i = 1; i < 365; i++) { // Start from yesterday
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                
+                const dayCompletions = userData.completions[dateStr] || {};
+                const completed = Object.values(dayCompletions).filter(v => v).length;
+                const rate = userData.activities.length > 0 ? completed / userData.activities.length : 0;
+                
+                if (rate >= 0.5) { // 50%+ counts as a streak day
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            // Check if today qualifies
+            const todayStr = getToday();
+            const todayCompletions = userData.completions[todayStr] || {};
+            const todayCompleted = Object.values(todayCompletions).filter(v => v).length;
+            const todayRate = userData.activities.length > 0 ? todayCompleted / userData.activities.length : 0;
+            if (todayRate >= 0.5) {
+                streak++;
+            }
+            
+            userData.stats.currentStreak = streak;
+            if (streak > userData.stats.bestStreak) {
+                userData.stats.bestStreak = streak;
+            }
+        }
+
+        // ===== ACTIONS =====
+        function completeActivity(activityId) {
+            const today = getToday();
+            if (!userData.completions[today]) {
+                userData.completions[today] = {};
+            }
+            
+            const wasComplete = userData.completions[today][activityId];
+            userData.completions[today][activityId] = !wasComplete;
+            
+            if (!wasComplete) {
+                userData.stats.totalCompleted++;
+                showToast('✓ Activity completed!');
+            } else {
+                userData.stats.totalCompleted = Math.max(0, userData.stats.totalCompleted - 1);
+                showToast('Activity unmarked');
+            }
+            
+            updateStreaks();
+            saveData();
+            renderActivities();
+            updateSummary();
+            renderInsights();
+        }
+
+        function launchActivity(activity) {
+            if (activity.url) {
+                window.open(activity.url, '_blank');
+                showToast('Launched ' + activity.name);
+            }
+        }
+
+        function startNextActivity() {
+            const nextActivity = userData.activities.find(a => !isCompletedToday(a.id));
+            if (nextActivity) {
+                if (nextActivity.url) {
+                    window.open(nextActivity.url, '_blank');
+                    showToast('Starting ' + nextActivity.name);
+                } else {
+                    openActivityDetail(nextActivity.id);
+                }
+            } else {
+                showToast('🎉 All done for today!');
+            }
+        }
+
+        function addActivity() {
+            const name = document.getElementById('activity-name').value.trim();
+            const url = document.getElementById('activity-url').value.trim();
+            const category = document.getElementById('activity-category').value;
+            const timeBlock = document.getElementById('activity-time').value;
+            const icon = document.getElementById('activity-icon').value.trim() || '⭐';
+
+            if (!name) {
+                showToast('Please enter an activity name');
+                return;
+            }
+
+            const id = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+            
+            if (userData.activities.find(a => a.id === id)) {
+                showToast('Activity already exists');
+                return;
+            }
+
+            userData.activities.push({
+                id,
+                name,
+                url,
+                category,
+                timeBlock,
+                icon,
+                featured: false
+            });
+
+            saveData();
+            closeModal('add-modal');
+            renderActivities();
+            updateSummary();
+            renderDiscover();
+            showToast('Added ' + name);
+
+            // Clear form
+            document.getElementById('activity-name').value = '';
+            document.getElementById('activity-url').value = '';
+            document.getElementById('activity-icon').value = '';
+        }
+
+        function addFromDiscover(activityId) {
+            const activity = DISCOVER_ACTIVITIES.find(a => a.id === activityId);
+            if (!activity) return;
+
+            userData.activities.push({
+                ...activity,
+                timeBlock: 'morning',
+                featured: false
+            });
+
+            saveData();
+            renderActivities();
+            updateSummary();
+            renderDiscover();
+            showToast('Added ' + activity.name);
+        }
+
+        function removeActivity(activityId) {
+            userData.activities = userData.activities.filter(a => a.id !== activityId);
+            saveData();
+            closeModal('activity-modal');
+            renderActivities();
+            updateSummary();
+            renderDiscover();
+            showToast('Activity removed');
+        }
+
+        // ===== MODALS =====
+        function showAddModal() {
+            document.getElementById('add-modal').classList.add('active');
+        }
+
+        function openActivityDetail(activityId) {
+            const activity = userData.activities.find(a => a.id === activityId);
+            if (!activity) return;
+
+            const category = CATEGORIES[activity.category] || CATEGORIES.custom;
+            const streak = calculateActivityStreak(activityId);
+            
+            // Count total completions for this activity
+            let total = 0;
+            Object.values(userData.completions).forEach(day => {
+                if (day[activityId]) total++;
+            });
+
+            document.getElementById('detail-title').textContent = activity.name;
+            document.getElementById('detail-icon').textContent = activity.icon;
+            document.getElementById('detail-category').textContent = category.name;
+            document.getElementById('detail-streak').textContent = streak;
+            document.getElementById('detail-total').textContent = total;
+            document.getElementById('detail-rate').textContent = '—';
+
+            const launchBtn = document.getElementById('detail-launch');
+            const completeBtn = document.getElementById('detail-complete');
+            const removeBtn = document.getElementById('detail-remove');
+
+            if (activity.url) {
+                launchBtn.style.display = 'block';
+                launchBtn.onclick = () => launchActivity(activity);
+            } else {
+                launchBtn.style.display = 'none';
+            }
+
+            const isComplete = isCompletedToday(activityId);
+            completeBtn.textContent = isComplete ? '↩️ Mark Incomplete' : '✓ Mark Complete';
+            completeBtn.onclick = () => {
+                completeActivity(activityId);
+                closeModal('activity-modal');
+            };
+
+            removeBtn.onclick = () => {
+                if (confirm('Remove ' + activity.name + ' from your shelf?')) {
+                    removeActivity(activityId);
+                }
+            };
+
+            document.getElementById('activity-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // ===== TABS =====
+        function switchTab(tabName) {
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // ===== SETTINGS =====
+        function toggleDarkMode() {
+            userData.settings.darkMode = !userData.settings.darkMode;
+            applyDarkMode();
+            saveData();
+        }
+
+        function applyDarkMode() {
+            if (userData.settings.darkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('dark-mode-toggle').classList.add('active');
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.getElementById('dark-mode-toggle').classList.remove('active');
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(userData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dailyshelf-backup.json';
+            a.click();
+            showToast('Data exported');
+        }
+
+        function confirmReset() {
+            if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                localStorage.removeItem('dailyShelfData');
+                location.reload();
+            }
+        }
+
+        // ===== SHARING =====
+        function shareDay() {
+            const today = getToday();
+            const completed = userData.activities.filter(a => isCompletedToday(a.id)).length;
+            const total = userData.activities.length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            const completedIcons = userData.activities
+                .filter(a => isCompletedToday(a.id))
+                .map(a => a.icon)
+                .join(' ');
+
+            const text = `☀️ Daily Shelf - ${new Date().toLocaleDateString()}
+📊 ${completed}/${total} (${percentage}%)
+🔥 Streak: ${userData.stats.currentStreak} days
+${completedIcons ? '✅ ' + completedIcons : ''}`;
+
+            if (navigator.share) {
+                navigator.share({ text });
+            } else {
+                navigator.clipboard.writeText(text);
+                showToast('Copied to clipboard!');
+            }
+        }
+
+        // ===== TOAST =====
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Close modals on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
